@@ -371,7 +371,7 @@ def visualiseModelPerformance(results):
     plt.xlabel("Machine Learning Model")
     plt.ylim(0, 100)
     plt.xticks(rotation=15)
-    plt.legend(loc="lower right")
+    plt.legend(loc="upper center", ncol=4)
 
     # Display numerical values above the bars.
     for container in ax.containers:
