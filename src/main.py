@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+import joblib
 
 #I would import SciKitLearn as a whole but last time I tried it refused to work unless I pulled each individual part I needed out.
 from sklearn.model_selection import train_test_split
@@ -506,4 +507,24 @@ visualiseConfusionMatrix(
 
 visualiseConfusionMatrix(
     y_test, rf_predictions, "Random Forest"
+)
+
+def saveModel(model, filename):
+
+    # Create the model storage directory.
+    os.makedirs("models", exist_ok=True)
+
+    # Save the trained model.
+    joblib.dump(model, f"models/{filename}")
+
+    print(f"Model saved: {filename}")
+    
+saveModel(
+    dt_tuned.best_estimator_,
+    "decision_tree.joblib"
+)
+
+saveModel(
+    rf_tuned.best_estimator_,
+    "random_forest.joblib"
 )
