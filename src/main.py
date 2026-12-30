@@ -228,7 +228,7 @@ def tuneModel(model, parameters, x_train, y_train):
         cv=cv,
         scoring=["accuracy", "precision", "recall", "f1"],
         refit="f1",
-        n_jobs=-1,
+        n_jobs=1,
         return_train_score=True
     )
 
@@ -393,9 +393,117 @@ def visualiseModelPerformance(results):
 
     plt.show()
     
-visualiseModelPerformance({
+'''visualiseModelPerformance({
     "Decision Tree Baseline": dt_baseline_metrics,
     "Decision Tree Tuned": dt_test_metrics,
     "Random Forest Baseline": rf_baseline_metrics,
     "Random Forest Tuned": rf_test_metrics
-})
+})'''
+
+def visualiseFeatureImportance(model, model_name):
+
+    # Extract the trained classifier from the pipeline.
+    classifier = model.named_steps["classifier"]
+
+    # Obtain feature importance scores.
+    importance = pd.Series(
+        classifier.feature_importances_,
+        index=x_train.columns
+    ).sort_values(ascending=True)
+
+    # Create a horizontal bar chart.
+    plt.figure(figsize=(10, 6))
+
+    importance.plot(kind="barh", color="steelblue")
+
+    plt.title(f"{model_name} Feature Importance")
+    plt.xlabel("Feature Importance Score")
+    plt.ylabel("Patient Attribute")
+    plt.tight_layout()
+
+    plt.savefig(
+        f"results/{model_name.lower().replace(' ', '_')}_importance.png",
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.show()
+    plt.close()
+
+    print(importance.sort_values(ascending=False))
+    
+'''
+visualiseFeatureImportance(
+    dt_tuned.best_estimator_,
+    "Decision Tree"
+)
+
+visualiseFeatureImportance(
+    rf_tuned.best_estimator_,
+    "Random Forest"
+)
+'''
+
+def analyseOverfitting(grid_search, model_name):
+
+    best_index = grid_search.best_index_
+
+    print(f"\n{model_name} Overfitting Analysis:")
+
+    for metric in ["accuracy", "precision", "recall", "f1"]:
+
+        train_score = grid_search.cv_results_[
+            "mean_train_" + metric
+        ][best_index]
+
+        validation_score = grid_search.cv_results_[
+            "mean_test_" + metric
+        ][best_index]
+
+        gap = train_score - validation_score
+
+        print(f"\n{metric}:")
+        print(f"Training: {train_score:.4f}")
+        print(f"Validation: {validation_score:.4f}")
+        print(f"Gap: {gap:.4f}")
+        
+#analyseOverfitting(dt_tuned, "Decision Tree")
+#analyseOverfitting(rf_tuned, "Random Forest")
+
+def visualiseConfusionMatrix(y_test, y_pred, model_name):
+
+    matrix = confusion_matrix(
+        y_test, y_pred, labels=[0, 1]
+    )
+
+    plt.figure(figsize=(6, 5))
+
+    sns.heatmap(
+        matrix,
+        annot=True,
+        fmt="d",
+        cmap="Blues",
+        xticklabels=["Negative", "Positive"],
+        yticklabels=["Negative", "Positive"]
+    )
+
+    plt.title(f"{model_name} Confusion Matrix")
+    plt.xlabel("Predicted Outcome")
+    plt.ylabel("Actual Outcome")
+    plt.tight_layout()
+
+    plt.savefig(
+        f"results/{model_name.lower().replace(' ', '_')}_confusion_matrix.png",
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.close()
+    
+visualiseConfusionMatrix(
+    y_test, dt_predictions, "Decision Tree"
+)
+
+visualiseConfusionMatrix(
+    y_test, rf_predictions, "Random Forest"
+)
