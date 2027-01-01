@@ -13,7 +13,7 @@ The system will utilise two machine learning algorithms to classify patients int
 
 ## Dataset
 
-The project uses two supplied datasets:
+The project uses a dataset that was divided using a stratified training and testing split with a random state of 42:
 
 | Dataset | Instances | Attributes |
 |---|---:|---:|
