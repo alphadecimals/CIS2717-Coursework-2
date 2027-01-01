@@ -6,7 +6,7 @@ Github Repository for my CW2 solution.
 
 This project focuses on the development and evaluation of an Artificial Intelligence (AI) system for predicting diabetes in female patients using machine learning techniques.
 
-The system will utilise two machine learning algorithms to classify patients into one of two categories:
+\n The system will utilise two machine learning algorithms to classify patients into one of two categories:
 
 - **1:** Diabetes positive
 - **0:** Diabetes negative
@@ -51,6 +51,10 @@ CIS2717-CW2/
 │   └── processed/
 ├── notebooks/
 ├── src/
+│   └── main.py
+├── models/
+│   ├── decision_tree.joblib
+│   └── random_forest.joblib
 ├── results/
 ├── figures/
 ├── README.md
@@ -66,8 +70,46 @@ CIS2717-CW2/
 - Scikit-learn
 - Matplotlib
 - Seaborn
-- Jupyter Notebook
+- Joblib
+
+## Installation
+
+Install the required dependencies from the project root directory:
+
+```text
+python -m pip install -r requirements.txt
+```
+
+## Running the Application
+
+Execute the following command from the project root directory:
+
+```text
+python src/main.py
+```
+
+The initial menu provides three options:
+
+1. Train and evaluate models.
+2. Use saved models
+3. Exit.
+
+Training may take several minutes due to hyperparameter optimisation. Any displayed graph windows must be closed for execution to continue.
+
+## Console Application
+
+The prediction system provides the following functionality:
+
+1. Predict using Decision Tree.
+2. Predict using Random Forest.
+3. Compare both model predictions.
+4. Display model performance.
+5. Exit.
+
+Input validation and missing-value handling are implemented to improve system reliability.
+
+\n Previously trained models are stored using Joblib, allowing predictions to be generated without repeated training.
 
 ## Project Status
 
-Initial project environment and directory structure established. Dataset exploration and model development are pending.
+Code implementation completed. Report pending.
