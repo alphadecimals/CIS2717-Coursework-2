@@ -24,7 +24,7 @@ def loadData():
     data = pd.read_csv("data/raw/diabetes (1).csv")
 
     # Display the first 5 rows.
-    #print(data.head())
+    print(data.head())
 
     # Return the dataset.
     return data
@@ -63,7 +63,7 @@ def initialAnalysis(data):
     duplicate_count = data.duplicated().sum()
     print("\nNumber of duplicate records:", duplicate_count)
     
-#initialAnalysis(data)
+initialAnalysis(data)
 
 def visualiseCorrelation(data):
 
@@ -84,7 +84,7 @@ def visualiseCorrelation(data):
     plt.tight_layout()
     plt.show()
     
-#visualiseCorrelation(data)
+visualiseCorrelation(data)
 
 def visualiseDistributions(data):
     # Exclude the target variable.
@@ -100,7 +100,7 @@ def visualiseDistributions(data):
     plt.tight_layout()
     plt.show()
     
-#visualiseDistributions(data)
+visualiseDistributions(data)
 
 def splitData(data):
     # Separate the predictive features and target variable.
@@ -119,10 +119,10 @@ def splitData(data):
 
 x_train, x_test, y_train, y_test = splitData(data)
 
-#print("Training features:", X_train.shape)
-#print("Testing features:", X_test.shape)
-#print("Training labels:", y_train.shape)
-#print("Testing labels:", y_test.shape)
+print("Training features:", x_train.shape)
+print("Testing features:", x_test.shape)
+print("Training labels:", y_train.shape)
+print("Testing labels:", y_test.shape)
 
 def replaceInvalidZeros(data):
 
@@ -146,8 +146,8 @@ def replaceInvalidZeros(data):
 x_train = replaceInvalidZeros(x_train)
 x_test = replaceInvalidZeros(x_test)
 
-#print("\nMissing training values:")
-#print(X_train.isnull().sum())
+print("\nMissing training values:")
+print(x_train.isnull().sum())
 
 def createPreprocessor():
 
@@ -209,11 +209,11 @@ def evaluateModel(model, X_train, y_train):
 
     return results
 
-#print("\nDecision Tree Baseline:")
-#dt_results = evaluateModel(decision_tree, x_train, y_train)
+print("\nDecision Tree Baseline:")
+dt_results = evaluateModel(decision_tree, x_train, y_train)
 
-#print("\nRandom Forest Baseline:")
-#rf_results = evaluateModel(random_forest, x_train, y_train)
+print("\nRandom Forest Baseline:")
+rf_results = evaluateModel(random_forest, x_train, y_train)
 
 def tuneModel(model, parameters, x_train, y_train):
 
@@ -272,18 +272,7 @@ rf_parameters = {
     "classifier__min_samples_leaf": [1, 2, 4],
     "classifier__class_weight": [None, "balanced"]
 }
-'''
-print("\nDecision Tree Hyperparameter Tuning:")'''
-dt_tuned = tuneModel(
-    decision_tree, dt_parameters, x_train, y_train
-)
-'''
 
-print("\nRandom Forest Hyperparameter Tuning:")'''
-rf_tuned = tuneModel(
-    random_forest, rf_parameters, x_train, y_train
-)
-'''
 
 def saveTuningResults(grid_search, filename):
 
@@ -301,10 +290,7 @@ def saveTuningResults(grid_search, filename):
         f"results/{filename}",
         index=False
     )
-    
-saveTuningResults(dt_tuned, "decision_tree_tuning.csv")
-saveTuningResults(rf_tuned, "random_forest_tuning.csv")
-'''
+
 def evaluateTestModel(model, x_test, y_test):
 
     # Generate predictions.
@@ -328,29 +314,7 @@ def evaluateTestModel(model, x_test, y_test):
 
     return metrics, y_pred
 
-print("\nDecision Tree Test Results:")
-dt_test_metrics, dt_predictions = evaluateTestModel(
-    dt_tuned.best_estimator_, x_test, y_test
-)
 
-print("\nRandom Forest Test Results:")
-rf_test_metrics, rf_predictions = evaluateTestModel(
-    rf_tuned.best_estimator_, x_test, y_test
-)
-
-# Train the baseline models using default hyperparameters.
-decision_tree.fit(x_train, y_train)
-random_forest.fit(x_train, y_train)
-
-print("\nDecision Tree Baseline Test Results:")
-dt_baseline_metrics, dt_baseline_predictions = evaluateTestModel(
-    decision_tree, x_test, y_test
-)
-
-print("\nRandom Forest Baseline Test Results:")
-rf_baseline_metrics, rf_baseline_predictions = evaluateTestModel(
-    random_forest, x_test, y_test
-)
 
 def visualiseModelPerformance(results):
 
@@ -393,13 +357,7 @@ def visualiseModelPerformance(results):
     )
 
     plt.show()
-    
-'''visualiseModelPerformance({
-    "Decision Tree Baseline": dt_baseline_metrics,
-    "Decision Tree Tuned": dt_test_metrics,
-    "Random Forest Baseline": rf_baseline_metrics,
-    "Random Forest Tuned": rf_test_metrics
-})'''
+
 
 def visualiseFeatureImportance(model, model_name):
 
@@ -433,17 +391,6 @@ def visualiseFeatureImportance(model, model_name):
 
     print(importance.sort_values(ascending=False))
     
-'''
-visualiseFeatureImportance(
-    dt_tuned.best_estimator_,
-    "Decision Tree"
-)
-
-visualiseFeatureImportance(
-    rf_tuned.best_estimator_,
-    "Random Forest"
-)
-'''
 
 def analyseOverfitting(grid_search, model_name):
 
@@ -467,9 +414,6 @@ def analyseOverfitting(grid_search, model_name):
         print(f"Training: {train_score:.4f}")
         print(f"Validation: {validation_score:.4f}")
         print(f"Gap: {gap:.4f}")
-        
-#analyseOverfitting(dt_tuned, "Decision Tree")
-#analyseOverfitting(rf_tuned, "Random Forest")
 
 def visualiseConfusionMatrix(y_test, y_pred, model_name):
 
@@ -500,17 +444,8 @@ def visualiseConfusionMatrix(y_test, y_pred, model_name):
     )
 
     plt.close()
-    
-visualiseConfusionMatrix(
-    y_test, dt_predictions, "Decision Tree"
-)
-
-visualiseConfusionMatrix(
-    y_test, rf_predictions, "Random Forest"
-)
 
 def saveModel(model, filename):
-
     # Create the model storage directory.
     os.makedirs("models", exist_ok=True)
 
@@ -519,12 +454,233 @@ def saveModel(model, filename):
 
     print(f"Model saved: {filename}")
     
-saveModel(
-    dt_tuned.best_estimator_,
-    "decision_tree.joblib"
-)
 
-saveModel(
-    rf_tuned.best_estimator_,
-    "random_forest.joblib"
-)
+def displayMenu():
+
+    print("\n=====================================")
+    print("     DIABETES PREDICTION SYSTEM")
+    print("=====================================")
+
+    print("1. Predict using Decision Tree")
+    print("2. Predict using Random Forest")
+    print("3. Compare both model predictions")
+    print("4. Display model performance")
+    print("5. Exit")
+
+    choice = input("\nSelect an option (1-5): ")
+
+    return choice
+
+def loadModels():
+
+    decision_tree = joblib.load(
+        "models/decision_tree.joblib"
+    )
+
+    random_forest = joblib.load(
+        "models/random_forest.joblib"
+    )
+    return decision_tree, random_forest
+    
+def getValidInput(prompt, data_type=float, minimum=0):
+
+    while True:
+
+        try:
+            value = data_type(input(prompt))
+
+            if not np.isfinite(value) or value < minimum:
+                print(f"Please enter a valid number of at least {minimum}.")
+                continue
+
+            return value
+
+        except ValueError:
+            print("Invalid input. Please enter a number.")
+    
+def getPatientData():
+
+    print("\nEnter patient attributes:")
+    print("Enter 0 for unknown measurements where permitted.")
+
+    patient = {
+        "Pregnancies": getValidInput("Number of pregnancies: ", int),
+        "Glucose": getValidInput("Glucose: "),
+        "BloodPressure": getValidInput("Blood pressure: "),
+        "SkinThickness": getValidInput("Skin thickness: "),
+        "Insulin": getValidInput("Insulin: "),
+        "BMI": getValidInput("BMI: "),
+        "DiabetesPedigreeFunction": getValidInput("Diabetes pedigree function: "),
+        "Age": getValidInput("Age: ", int, minimum=21)
+    }
+
+    patient_data = pd.DataFrame([patient])
+
+    patient_data = replaceInvalidZeros(patient_data)
+
+    return patient_data
+
+def predictDiabetes(model, patient_data, model_name):
+
+    prediction = model.predict(patient_data)[0]
+
+    print(f"\n{model_name} Prediction:")
+
+    if prediction == 1:
+        print("Predicted outcome: Positive for diabetes")
+    else:
+        print("Predicted outcome: Negative for diabetes")
+
+    print("For educational purposes only. Not a medical diagnosis.")
+
+    return prediction
+
+def runConsole():
+
+    try:
+        decision_tree, random_forest = loadModels()
+
+    except FileNotFoundError:
+        print("\nSaved models could not be found.")
+        print("Please train the models using option 1 first.")
+        return
+
+    while True:
+
+        choice = displayMenu()
+
+        if choice == "1":
+            patient_data = getPatientData()
+            predictDiabetes(
+                decision_tree, patient_data, "Decision Tree"
+            )
+
+        elif choice == "2":
+            patient_data = getPatientData()
+            predictDiabetes(
+                random_forest, patient_data, "Random Forest"
+            )
+
+        elif choice == "3":
+            patient_data = getPatientData()
+
+            predictDiabetes(
+                decision_tree, patient_data, "Decision Tree"
+            )
+
+            predictDiabetes(
+                random_forest, patient_data, "Random Forest"
+            )
+
+        elif choice == "4":
+            print("\nDecision Tree Test Performance:")
+            evaluateTestModel(decision_tree, x_test, y_test)
+
+            print("\nRandom Forest Test Performance:")
+            evaluateTestModel(random_forest, x_test, y_test)
+
+        elif choice == "5":
+            print("Exiting the system. Goodbye!")
+            break
+
+        else:
+            print("Invalid option. Please try again.")
+            
+def trainModels():
+
+    print("\nDecision Tree Hyperparameter Tuning:")
+    dt_tuned = tuneModel(
+        decision_tree, dt_parameters, x_train, y_train
+    )
+
+    print("\nRandom Forest Hyperparameter Tuning:")
+    rf_tuned = tuneModel(
+        random_forest, rf_parameters, x_train, y_train
+    )
+    
+    saveTuningResults(dt_tuned, "decision_tree_tuning.csv")
+    saveTuningResults(rf_tuned, "random_forest_tuning.csv")
+    
+    print("\nDecision Tree Test Results:")
+    dt_test_metrics, dt_predictions = evaluateTestModel(
+        dt_tuned.best_estimator_, x_test, y_test
+    )
+
+    print("\nRandom Forest Test Results:")
+    rf_test_metrics, rf_predictions = evaluateTestModel(
+        rf_tuned.best_estimator_, x_test, y_test
+    )
+    
+    # Train the baseline models using default hyperparameters.
+    decision_tree.fit(x_train, y_train)
+    random_forest.fit(x_train, y_train)
+
+    print("\nDecision Tree Baseline Test Results:")
+    dt_baseline_metrics, dt_baseline_predictions = evaluateTestModel(
+        decision_tree, x_test, y_test
+    )
+
+    print("\nRandom Forest Baseline Test Results:")
+    rf_baseline_metrics, rf_baseline_predictions = evaluateTestModel(
+        random_forest, x_test, y_test
+    )
+    
+    visualiseModelPerformance({
+    "Decision Tree Baseline": dt_baseline_metrics,
+    "Decision Tree Tuned": dt_test_metrics,
+    "Random Forest Baseline": rf_baseline_metrics,
+    "Random Forest Tuned": rf_test_metrics
+    })
+        
+        
+    visualiseFeatureImportance(
+        dt_tuned.best_estimator_,
+        "Decision Tree"
+    )
+
+    visualiseFeatureImportance(
+        rf_tuned.best_estimator_,
+        "Random Forest"
+    )
+    
+    analyseOverfitting(dt_tuned, "Decision Tree")
+    analyseOverfitting(rf_tuned, "Random Forest")
+    
+    visualiseConfusionMatrix(
+        y_test, dt_predictions, "Decision Tree"
+    )
+
+    visualiseConfusionMatrix(
+        y_test, rf_predictions, "Random Forest"
+    )
+    
+    saveModel(
+        dt_tuned.best_estimator_,
+        "decision_tree.joblib"
+    )
+
+    saveModel(
+        rf_tuned.best_estimator_,
+        "random_forest.joblib"
+    )
+    
+if __name__ == "__main__":
+
+    print("\nDIABETES PREDICTION SYSTEM")
+    print("1. Train and evaluate models")
+    print("2. Use saved models")
+    print("3. Exit")
+
+    choice = input("\nSelect an option: ")
+
+    if choice == "1":
+        trainModels()
+
+    elif choice == "2":
+        runConsole()
+
+    elif choice == "3":
+        print("Goodbye!")
+
+    else:
+        print("Invalid option.")
