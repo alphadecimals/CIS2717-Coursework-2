@@ -6,7 +6,7 @@ Github Repository for my CW2 solution.
 
 This project focuses on the development and evaluation of an Artificial Intelligence (AI) system for predicting diabetes in female patients using machine learning techniques.
 
-\n The system will utilise two machine learning algorithms to classify patients into one of two categories:
+The system will utilise two machine learning algorithms to classify patients into one of two categories:
 
 - **1:** Diabetes positive
 - **0:** Diabetes negative
@@ -108,7 +108,7 @@ The prediction system provides the following functionality:
 
 Input validation and missing-value handling are implemented to improve system reliability.
 
-\n Previously trained models are stored using Joblib, allowing predictions to be generated without repeated training.
+Previously trained models are stored using Joblib, allowing predictions to be generated without repeated training.
 
 ## Project Status
 
